@@ -58,7 +58,7 @@ practices = [
 <details>
 <summary><code>$ fastfetch --stats</code></summary>
 
-![My combined public and private repository totals and last 30 days of commits, pushes and pull requests](./assets/stats.svg)
+![My public repository totals and last 30 days of commits, pushes and pull requests](./assets/stats.svg)
 
 </details>
 

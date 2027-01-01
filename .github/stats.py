@@ -1,26 +1,38 @@
-"""Produce an aggregate card. Uses authenticated gh, never logs GitHub response bodies."""
+"""Refresh @sariold's aggregate stats using only public GitHub API endpoints."""
 import json
-import os
-from pathlib import Path
-import subprocess
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
+import os
 
 OWNER = "sariold"
 ROOT = Path(__file__).resolve().parents[1]
 UTC = timezone.utc
 
 
-def query(path, fields):
-    # Collect only the fields we need. Never inherit request tracing or forward CLI errors.
-    env = {k: v for k, v in os.environ.items() if k not in ("GH_DEBUG", "DEBUG")}
-    result = subprocess.run(
-        ["gh", "api", "--hostname", "github.com", "--paginate", path, "--jq", fields],
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, timeout=160)
-    if result.returncode:
-        if b"Git Repository is empty" in result.stderr and b"409" in result.stderr:
-            return []
-        raise RuntimeError("Read failed")
-    return [json.loads(line) for line in result.stdout.splitlines() if line]
+def query(path):
+    headers = {"Accept":"application/vnd.github+json", "User-Agent":"sariolfetch"}
+    if os.environ.get("GH_TOKEN"):
+        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
+    page = 1
+    while True:
+        sep = "&" if "?" in path else "?"
+        url = f"https://api.github.com/{path}{sep}per_page=100&page={page}"
+        try:
+            with urlopen(Request(url, headers=headers), timeout=30) as response:
+                data = json.load(response)
+                more = 'rel="next"' in response.headers.get("Link", "")
+        except HTTPError as error:
+            if error.code == 409 and "/commits?" in path and b"empty" in error.read().lower():
+                return
+            raise
+        if not isinstance(data, list):
+            raise ValueError("Expected a list from GitHub")
+        yield from data
+        if not more:
+            return
+        page += 1
 
 
 def stamp(text):
@@ -29,29 +41,23 @@ def stamp(text):
 
 def collect(now):
     since = now - timedelta(days=30)
-    repos = query("user/repos?affiliation=owner&per_page=100",
-                  '.[] | select(.owner.login=="sariold" and .fork==false) | '
-                  '{id,private,stargazers_count,forks_count}')
-    if not any(r["private"] for r in repos) or not any(not r["private"] for r in repos):
-        raise RuntimeError("Missing access")
+    repos = [r for r in query(f"users/{OWNER}/repos?type=owner")
+             if r["owner"]["login"] == OWNER and r["visibility"] == "public"
+             and not r["private"] and not r["fork"]]
+    if not repos:
+        raise RuntimeError("No public repos returned")
     commits, events = {}, {}
     capped = False
     for repo in repos:
-        base = "repositories/" + str(int(repo["id"]))
-        # Without a branch parameter, GitHub uses the repository's default branch.
-        for c in query(base + "/commits?author=" + OWNER + "&per_page=100",
-                       '.[] | {sha,at:.commit.committer.date}'):
-            commits[c["sha"]] = stamp(c["at"])
-        # The account-wide feed is capped. Read each repository feed independently.
-        feed = query(base + "/events?per_page=100",
-                     '.[] | {id,type,at:.created_at,actor:.actor.login,action:.payload.action}')
-        if len(feed) >= 300 and min(stamp(e["at"]) for e in feed) > since:
+        base = f"repos/{OWNER}/{repo['name']}"
+        for c in query(base + "/commits?author=" + OWNER):
+            commits[c["sha"]] = stamp(c["commit"]["committer"]["date"])
+        feed = list(query(base + "/events"))
+        if len(feed) >= 300 and min(stamp(e["created_at"]) for e in feed) > since:
             capped = True
-        for event in feed:
-            if event["actor"] == OWNER and since <= stamp(event["at"]) <= now:
-                events[event["id"]] = event
-    if not commits:
-        raise RuntimeError("Missing activity")
+        for e in feed:
+            if e["public"] and e["actor"]["login"] == OWNER and since <= stamp(e["created_at"]) <= now:
+                events[e["id"]] = e
     daily = [0] * 30
     for dt in commits.values():
         if since <= dt <= now:
@@ -59,7 +65,7 @@ def collect(now):
     return dict(repos=len(repos), stars=sum(r["stargazers_count"] for r in repos),
                 forks=sum(r["forks_count"] for r in repos), commits=len(commits),
                 daily=daily, pushes=sum(e["type"] == "PushEvent" for e in events.values()),
-                prs=sum(e["type"] == "PullRequestEvent" and e["action"] == "opened"
+                prs=sum(e["type"] == "PullRequestEvent" and e["payload"]["action"] == "opened"
                         for e in events.values()),
                 capped=capped, updated=now.strftime("%Y-%m-%d %H:%M UTC"))
 
@@ -87,7 +93,7 @@ def render(s):
     warning = '<text x="747" y="137" text-anchor="end" fill="#ffbf66" font-size="19">Pushes and PRs are minimum counts</text>' if s['capped'] else ''
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="780" height="464" viewBox="0 0 780 464" role="img" aria-labelledby="title desc">
 <title id="title">@sariold · GitHub activity</title>
-<desc id="desc">{s["commits"]} authored commits on default branches in {s["repos"]} owned public and private repositories, {s["stars"]} stars, {s["forks"]} forks. Last 30 days: {recent} commits. {note}: {s["pushes"]} push events and {s["prs"]} pull requests opened. Updated {s["updated"]}.</desc>
+<desc id="desc">{s["commits"]} authored commits on default branches in {s["repos"]} owned public repositories, {s["stars"]} stars, {s["forks"]} forks. Last 30 days: {recent} commits. {note}: {s["pushes"]} push events and {s["prs"]} pull requests opened. Updated {s["updated"]}.</desc>
 <rect width="780" height="464" rx="12" fill="#081118"/>
 <g font-family="Menlo,Consolas,monospace" fill="#e2f3f5">
 <text x="34" y="45" fill="#63ffce" font-size="25" font-weight="bold">@sariold</text>
@@ -100,7 +106,7 @@ def render(s):
 {''.join(bars)}
 <g font-size="20" fill="#a8c2cd">
 <text x="34" y="378">30d ago</text><text x="390" y="378" text-anchor="middle" fill="#63ffce">commits / day</text><text x="746" y="378" text-anchor="end">now</text>
-<text x="34" y="439">Public + private · My default-branch commits</text>
+<text x="34" y="439">Public repos · My default-branch commits</text>
 </g>
 </g>
 </svg>

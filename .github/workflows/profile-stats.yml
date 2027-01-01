@@ -1,0 +1,27 @@
+name: Refresh profile stats
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 5 * * *'
+permissions:
+  contents: write
+concurrency: profile-stats
+jobs:
+  refresh:
+    if: github.repository == 'sariold/sariold' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Count public repository activity
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/stats.py
+      - name: Save only the aggregate image
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/stats.svg
+          git diff --cached --quiet && exit 0
+          git commit -m 'Refresh aggregate profile stats'
+          git push
