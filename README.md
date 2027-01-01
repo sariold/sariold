@@ -75,7 +75,3 @@ Denied. Seat 1A is occupied.
 ```
 
 </details>
-
----
-
-[Portfolio](https://sariol.dev/) · [LinkedIn](https://www.linkedin.com/in/sariold/)
