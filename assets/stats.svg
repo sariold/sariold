@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="464" viewBox="0 0 780 464" role="img" aria-labelledby="title desc">
+<title id="title">@sariold · GitHub activity</title>
+<desc id="desc">421 authored commits on default branches in 26 owned public and private repositories, 3 stars, 2 forks. Last 30 days: 88 commits. Last 30 days: 147 push events and 82 pull requests opened. Updated 2027-01-01 04:47 UTC.</desc>
+<rect width="780" height="464" rx="12" fill="#081118"/>
+<g font-family="Menlo,Consolas,monospace" fill="#e2f3f5">
+<text x="34" y="45" fill="#63ffce" font-size="25" font-weight="bold">@sariold</text>
+<text x="747" y="45" text-anchor="end" font-size="20" fill="#a8c2cd">2027-01-01 04:47 UTC</text>
+<text x="34" y="88" font-size="22">26 repos · 421 commits · 3 stars · 2 forks</text>
+<path d="M34 108H746M34 402H746" stroke="#25434f" stroke-width="2"/>
+<text x="34" y="138" font-size="20" fill="#91b2c1">LAST 30 DAYS</text>
+<text x="34" y="183" font-size="22" fill="#b6cdd7">COMMITS</text><text x="34" y="238" font-size="52" font-weight="bold" fill="#63ffce">88</text><text x="283" y="183" font-size="22" fill="#b6cdd7">PUSHES</text><text x="283" y="238" font-size="52" font-weight="bold" fill="#6bd5ff">147</text><text x="533" y="183" font-size="22" fill="#b6cdd7">PRs OPENED</text><text x="533" y="238" font-size="52" font-weight="bold" fill="#ffbf66">82</text>
+<path d="M34 273H746M34 307H746" stroke="#1d3844" stroke-dasharray="4 6"/>
+<rect x="34" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="58" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="82" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="106" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="130" y="331" width="16" height="11" rx="2" fill="#60f7c8"/><rect x="154" y="321" width="16" height="21" rx="2" fill="#60f7c8"/><rect x="178" y="300" width="16" height="42" rx="2" fill="#60f7c8"/><rect x="202" y="321" width="16" height="21" rx="2" fill="#60f7c8"/><rect x="226" y="337" width="16" height="5" rx="2" fill="#60f7c8"/><rect x="250" y="337" width="16" height="5" rx="2" fill="#60f7c8"/><rect x="274" y="300" width="16" height="42" rx="2" fill="#60f7c8"/><rect x="298" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="322" y="337" width="16" height="5" rx="2" fill="#60f7c8"/><rect x="346" y="326" width="16" height="16" rx="2" fill="#60f7c8"/><rect x="370" y="331" width="16" height="11" rx="2" fill="#60f7c8"/><rect x="394" y="337" width="16" height="5" rx="2" fill="#60f7c8"/><rect x="418" y="321" width="16" height="21" rx="2" fill="#60f7c8"/><rect x="442" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="466" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="490" y="273" width="16" height="69" rx="2" fill="#60f7c8"/><rect x="514" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="538" y="294" width="16" height="48" rx="2" fill="#60f7c8"/><rect x="562" y="315" width="16" height="27" rx="2" fill="#60f7c8"/><rect x="586" y="305" width="16" height="37" rx="2" fill="#60f7c8"/><rect x="610" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="634" y="310" width="16" height="32" rx="2" fill="#60f7c8"/><rect x="658" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="682" y="338" width="16" height="4" rx="2" fill="#31505e"/><rect x="706" y="331" width="16" height="11" rx="2" fill="#60f7c8"/><rect x="730" y="305" width="16" height="37" rx="2" fill="#60f7c8"/>
+<g font-size="20" fill="#a8c2cd">
+<text x="34" y="378">30d ago</text><text x="390" y="378" text-anchor="middle" fill="#63ffce">commits / day</text><text x="746" y="378" text-anchor="end">now</text>
+<text x="34" y="439">Public + private · My default-branch commits</text>
+</g>
+</g>
+</svg>
